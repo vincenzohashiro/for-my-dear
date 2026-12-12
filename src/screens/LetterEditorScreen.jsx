@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import { supabase } from '../lib/supabaseClient';
+import { isUnreachable, supabase } from '../lib/supabaseClient';
 import { rememberSeen } from '../lib/whatsNew';
 import PixelHeart from '../components/PixelHeart';
 
+const UNREACHABLE_MESSAGE =
+  "Can't reach the mailbox right now, so this letter isn't saved yet. Keep this page open and try again in a few minutes.";
 const TODAY = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 const MAX_FILE_BYTES = 50 * 1024 * 1024; // Supabase free plan hard caps uploads at 50MB
 const BUCKET = 'letter-attachments';
@@ -91,7 +93,11 @@ export default function LetterEditorScreen({ onExit }) {
       if (uploadError) {
         setStatus('idle');
         setUploadLabel('');
-        setErrorMessage(`Couldn't upload ${file.name}: ${uploadError.message}`);
+        setErrorMessage(
+          isUnreachable({ status: uploadError.status, message: uploadError.message })
+            ? UNREACHABLE_MESSAGE
+            : `Couldn't upload ${file.name}: ${uploadError.message}`
+        );
         return;
       }
       const { data: urlData } = supabase.storage.from(BUCKET).getPublicUrl(path);
@@ -99,7 +105,7 @@ export default function LetterEditorScreen({ onExit }) {
     }
     setUploadLabel('');
 
-    const { data: saved, error } = await supabase
+    const { data: saved, error, status: httpStatus } = await supabase
       .from('letters')
       .insert({
         title: title.trim(),
@@ -113,7 +119,7 @@ export default function LetterEditorScreen({ onExit }) {
 
     if (error) {
       setStatus('idle');
-      setErrorMessage(error.message);
+      setErrorMessage(isUnreachable({ status: httpStatus, message: error.message }) ? UNREACHABLE_MESSAGE : error.message);
       return;
     }
 

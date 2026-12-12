@@ -8,23 +8,39 @@ import { WhatsNewContext, collectItems, isNew, itemTime, loadStore, saveStore } 
 export default function WhatsNewProvider({ children, onNavigate, refreshKey }) {
   const [writtenLetters, setWrittenLetters] = useState([]);
   const [reminders, setReminders] = useState([]);
-  const [lettersLoaded, setLettersLoaded] = useState(false);
+  const [lettersStatus, setLettersStatus] = useState('loading'); // loading | ready | failed
+  const [lettersTry, setLettersTry] = useState(0);
   const [store, setStore] = useState(loadStore);
   const [sessionStart] = useState(() => Date.now());
   const [pending, setPending] = useState(null);
 
   useEffect(() => {
     let live = true;
-    fetchWrittenLetters().then((letters) => {
-      if (!live) return;
-      setWrittenLetters(letters);
-      setLettersLoaded(true);
-    });
     fetchReminders().then(({ rows }) => live && setReminders(rows));
     return () => {
       live = false;
     };
   }, [refreshKey]);
+
+  // A failed load keeps whatever letters were already showing.
+  useEffect(() => {
+    let live = true;
+    fetchWrittenLetters()
+      .catch(() => null)
+      .then((letters) => {
+        if (!live) return;
+        if (letters) setWrittenLetters(letters);
+        setLettersStatus(letters ? 'ready' : 'failed');
+      });
+    return () => {
+      live = false;
+    };
+  }, [refreshKey, lettersTry]);
+
+  const retryLetters = useCallback(() => {
+    setLettersStatus('loading');
+    setLettersTry((n) => n + 1);
+  }, []);
 
   const items = useMemo(() => collectItems(writtenLetters, reminders), [writtenLetters, reminders]);
 
@@ -57,7 +73,8 @@ export default function WhatsNewProvider({ children, onNavigate, refreshKey }) {
     const newKeys = new Set(newItems.map((item) => item.key));
     return {
       writtenLetters,
-      lettersLoaded,
+      lettersStatus,
+      retryLetters,
       newItems,
       isNewKey: (key) => newKeys.has(key),
       countFor: (step, id) => newItems.filter((item) => item.step === step && (id == null || item.id === id)).length,
@@ -71,7 +88,7 @@ export default function WhatsNewProvider({ children, onNavigate, refreshKey }) {
       pendingId: (kind) => (pending?.kind === kind ? pending.id : null),
       clearPending,
     };
-  }, [items, store, sessionStart, writtenLetters, lettersLoaded, markSeen, clearPending, onNavigate, pending]);
+  }, [items, store, sessionStart, writtenLetters, lettersStatus, retryLetters, markSeen, clearPending, onNavigate, pending]);
 
   return <WhatsNewContext.Provider value={value}>{children}</WhatsNewContext.Provider>;
 }

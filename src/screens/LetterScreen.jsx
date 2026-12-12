@@ -25,7 +25,7 @@ function groupByMonth(letters) {
 }
 
 export default function LetterScreen({ onBack }) {
-  const { writtenLetters, pendingId, clearPending, markSeen, isNewKey } = useWhatsNew();
+  const { writtenLetters, lettersStatus, retryLetters, pendingId, clearPending, markSeen, isNewKey } = useWhatsNew();
   const allLetters = sortLettersByDate([...LETTERS, ...writtenLetters]);
   const months = groupByMonth(allLetters);
   // Opened straight from the notification bell.
@@ -66,6 +66,22 @@ export default function LetterScreen({ onBack }) {
             <PixelHeart size={22} color="#ff8fb3" className="pixel-beat" />
             <h1 className="pixel-heading small">Letters</h1>
             <p className="letter-archive-subtitle">a little note, every month</p>
+
+            {lettersStatus === 'failed' ? (
+              <div className="letter-notice" role="alert">
+                <p>Can&apos;t reach the letters right now. Please try again in a few minutes.</p>
+                <button type="button" className="shelf-chip" onClick={retryLetters}>
+                  Try again
+                </button>
+              </div>
+            ) : (
+              lettersStatus === 'loading' &&
+              writtenLetters.length === 0 && (
+                <p className="letter-loading" role="status">
+                  fetching the letters...
+                </p>
+              )
+            )}
 
             <div className="letter-months">
               {months.map((month, monthIndex) => (

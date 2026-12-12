@@ -5009,6 +5009,37 @@ form {
   border: 2px solid var(--ink);
 }
 
+/* ---- letters: loading and unreachable notices ---- */
+
+.letter-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 480px;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  color: var(--ink);
+  background: #ffd6dc;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.letter-notice p,
+.letter-loading {
+  margin: 0;
+  font-family: 'VT323', monospace;
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+.letter-loading {
+  margin-bottom: 1rem;
+  color: var(--parchment);
+  opacity: 0.8;
+}
+
 /* ---- mobile responsiveness ---- */
 
 @media (max-width: 480px) {

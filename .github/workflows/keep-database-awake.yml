@@ -1,0 +1,29 @@
+name: Keep database awake
+
+# Supabase pauses free projects that go quiet for about a week, which takes the
+# letters offline. This reads one row a day so the project always has activity.
+# If the database can't be reached the run fails and GitHub emails the owner.
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Read one letter id
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          curl --fail --silent --show-error --output /dev/null \
+            --max-time 30 --retry 4 --retry-delay 20 --retry-all-errors \
+            "$SUPABASE_URL/rest/v1/letters?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY"
+          echo "Database answered."

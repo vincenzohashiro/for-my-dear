@@ -7,10 +7,11 @@ const HIDDEN_LETTER_IDS = [];
 
 // Letters written through the site's editor, oldest first. `addedAt` is when
 // the letter was actually saved, used to decide whether it counts as new.
+// Returns null when they couldn't be loaded, so that never looks like "no letters".
 export async function fetchWrittenLetters() {
-  if (!supabase) return [];
+  if (!supabase) return null;
   const { data, error } = await supabase.from('letters').select('*').order('created_at', { ascending: true });
-  if (error || !data) return [];
+  if (error || !Array.isArray(data)) return null;
   return data
     .filter((row) => !HIDDEN_LETTER_IDS.includes(row.id))
     .map((row) => ({
