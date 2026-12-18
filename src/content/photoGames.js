@@ -77,6 +77,20 @@ export const PHOTO_GAMES = [
     color: 'var(--cyan)',
     soft: '#c7f5fc',
   },
+  {
+    id: 'lightyear-frontier',
+    title: 'Lightyear Frontier',
+    tagline: 'Mech Farming Adventure',
+    color: '#e8a33d',
+    soft: '#fbe3bb',
+  },
+  {
+    id: 'hela',
+    title: 'Hela',
+    tagline: 'Tiny Mouse Adventure',
+    color: '#c04fd6',
+    soft: '#f2d4f7',
+  },
 ];
 
 // Drop image or video files into src/assets/photos/<game-id>/ and they show
