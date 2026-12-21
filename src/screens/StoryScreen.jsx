@@ -7,6 +7,8 @@ import ChapterDetailScreen from './ChapterDetailScreen';
 import { CHAPTERS } from '../content/storyChapters';
 import { useWhatsNew } from '../lib/whatsNew';
 import { NewBadge } from '../components/WhatsNewBell';
+import ParticleHeart from '../components/fx/ParticleHeart';
+import BeforeAfter from '../components/fx/BeforeAfter';
 export default function StoryScreen({ onBack, onNavigate }) {
   const { pendingId, clearPending, markSeen, isNewKey } = useWhatsNew();
   const [activeChapter, setActiveChapter] = useState(() => pendingId('chapter') || 'one');
@@ -89,7 +91,7 @@ export default function StoryScreen({ onBack, onNavigate }) {
         ) : (
           <>
             <header className="story-header">
-              <PixelHeart size={26} color="#ff6b9d" className="pixel-beat" />
+              <ParticleHeart width={220} height={170} dot={5} />
               <h1 className="story-title">Our Story</h1>
               <p className="story-subtitle">A Story of Mein Schatz</p>
               <p className="story-tagline">Different worlds. Same stars.</p>
@@ -140,6 +142,7 @@ export default function StoryScreen({ onBack, onNavigate }) {
                 ) : (
                   <>
                     <h2 className="story-chapter-title">{chapter.title}</h2>
+                    {chapter.image && <BeforeAfter src={chapter.image} alt={chapter.title} />}
                     <p className="story-chapter-body">{chapter.paragraphs[0]}</p>
                     <button
                       type="button"

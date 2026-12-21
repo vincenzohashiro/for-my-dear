@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import TypewriterText from '../components/TypewriterText';
+import LiquidImage from '../components/fx/LiquidImage';
 
 export default function ChapterDetailScreen({ chapter, onBack }) {
   const [pageIndex, setPageIndex] = useState(0);
@@ -37,7 +38,7 @@ export default function ChapterDetailScreen({ chapter, onBack }) {
     <div className="vn-screen">
       <div className="vn-scene">
         {chapter.image ? (
-          <img src={chapter.image} alt={chapter.title} className="vn-scene-img" />
+          <LiquidImage src={chapter.image} alt={chapter.title} className="vn-scene-img" />
         ) : (
           <div className="vn-scene-placeholder">image coming soon</div>
         )}

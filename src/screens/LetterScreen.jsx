@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PixelSprite from '../components/PixelSprite';
 import PixelHeart from '../components/PixelHeart';
-import { FLAME_GRID, ENVELOPE_GRID } from '../pixelGrids';
+import { FLAME_GRID } from '../pixelGrids';
 import { LETTERS } from '../letters';
 import { getAuthorFromBlocks, parseLetterDate, sortLettersByDate } from '../lib/letterUtils';
 import { useWhatsNew } from '../lib/whatsNew';
 import { NewBadge } from '../components/WhatsNewBell';
 import LetterDetailScreen from './LetterDetailScreen';
+import ExplodedEnvelope from '../components/fx/ExplodedEnvelope';
+import VenomButton from '../components/fx/VenomButton';
 
 // Buckets already-sorted letters into "October 2026"-style months, in order.
 function groupByMonth(letters) {
@@ -105,8 +107,8 @@ export default function LetterScreen({ onBack }) {
                         >
                           <NewBadge count={isNewKey(`letter:${letter.id}`) ? 1 : 0} className="corner" />
                           <span className="letter-envelope-top">
-                            <span className="letter-envelope-icon">
-                              <PixelSprite grid={ENVELOPE_GRID} size={22} color="#2b2140" />
+                            <span className="letter-envelope-icon exploded">
+                              <ExplodedEnvelope />
                             </span>
                             {author && (
                               <span className={`letter-envelope-author author-${author.toLowerCase()}`}>
@@ -125,15 +127,14 @@ export default function LetterScreen({ onBack }) {
               ))}
             </div>
 
-            <button
-              type="button"
-              className="pixel-button letter-write-button"
+            <VenomButton
+              className="letter-write-button"
               onClick={() => {
                 window.location.hash = 'write';
               }}
             >
               Write a Letter
-            </button>
+            </VenomButton>
 
             <button type="button" className="letter-back" onClick={onBack}>
               Back

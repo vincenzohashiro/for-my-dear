@@ -5,10 +5,18 @@ import { CAMERA_GRID } from '../pixelGrids';
 import PhotoLightbox from '../components/PhotoLightbox';
 import { getMedia } from '../content/photoGames';
 import { useWhatsNew } from '../lib/whatsNew';
+import ImageAccordion from '../components/fx/ImageAccordion';
+import SpiralGallery from '../components/fx/SpiralGallery';
 
 export default function GameDetailScreen({ game, onBack }) {
   const media = getMedia(game.id);
   const [lightboxIndex, setLightboxIndex] = useState(null);
+  const [view, setView] = useState('grid');
+  // The first few photos (not videos) become a swipeable highlights strip.
+  const highlights = media
+    .map((item, index) => ({ ...item, index }))
+    .filter((item) => item.kind === 'image')
+    .slice(0, 6);
   const { markSeen } = useWhatsNew();
 
   // Opening a game's gallery counts as seeing all of its photos.
@@ -27,12 +35,35 @@ export default function GameDetailScreen({ game, onBack }) {
       <h2 className="arcade-detail-title">{game.title}</h2>
       <p className="arcade-detail-tagline">{game.tagline}</p>
 
+      {highlights.length >= 3 && (
+        <ImageAccordion items={highlights} onOpen={setLightboxIndex} label={`${game.title} highlights`} />
+      )}
+
+      {media.length > 1 && (
+        <div className="photo-view-toggle" role="tablist" aria-label="Gallery view">
+          {['grid', 'spiral'].map((v) => (
+            <button
+              key={v}
+              type="button"
+              role="tab"
+              aria-selected={view === v}
+              className={`shelf-chip${view === v ? ' active' : ''}`}
+              onClick={() => setView(v)}
+            >
+              {v === 'grid' ? 'Grid' : 'Spiral'}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="photo-board">
         {media.length === 0 ? (
           <div className="photo-empty">
             <PixelSprite grid={CAMERA_GRID} size={40} color="var(--tile-color)" />
             <p>no memories added yet</p>
           </div>
+        ) : view === 'spiral' ? (
+          <SpiralGallery items={media} onOpen={setLightboxIndex} title={game.title} />
         ) : (
           <div className="photo-gallery">
             {media.map((item, i) => (

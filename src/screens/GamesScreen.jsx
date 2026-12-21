@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import GameDetailScreen from './GameDetailScreen';
 import BootSequence from './BootSequence';
@@ -11,13 +11,20 @@ export default function GamesScreen({ onBack }) {
   // Opened straight from the notification bell.
   const [selectedGame, setSelectedGame] = useState(() => PHOTO_GAMES.find((g) => g.id === pendingId('photo')) || null);
   const [booting, setBooting] = useState(() => Boolean(pendingId('photo')));
+  const screenRef = useRef(null);
+
+  // A gallery (or the game list) always opens at the top, not wherever the
+  // screen happened to be scrolled.
+  useEffect(() => {
+    screenRef.current?.scrollTo(0, 0);
+  }, [selectedGame, booting]);
 
   useEffect(() => {
     clearPending();
   }, [clearPending]);
 
   return (
-    <div className="arcade-screen fullscreen">
+    <div ref={screenRef} className="arcade-screen fullscreen">
       <div className="arcade-inner">
         <div className="arcade-lights" aria-hidden="true">
           {Array.from({ length: 10 }).map((_, i) => (

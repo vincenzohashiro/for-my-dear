@@ -5040,6 +5040,508 @@ form {
   opacity: 0.8;
 }
 
+/* ==== signature effects (components/fx) ==== */
+
+/* 3D parallax: the menu world shifts in layers with the pointer or phone tilt. */
+.menu-world {
+  --px: 0;
+  --py: 0;
+  perspective: 1200px;
+}
+
+.menu-world .world-backdrop {
+  transform: translate3d(calc(var(--px) * -22px), calc(var(--py) * -14px), 0) scale(1.07);
+  will-change: transform;
+}
+
+.menu-world .menu-title {
+  transform: translateX(-50%) translate3d(calc(var(--px) * 9px), calc(var(--py) * 6px), 0);
+}
+
+.menu-world .menu-row {
+  transform: translate(-50%, -50%) translate3d(calc(var(--px) * 16px), calc(var(--py) * 10px), 0)
+    rotateY(calc(var(--px) * 7deg)) rotateX(calc(var(--py) * -5deg));
+  transform-style: preserve-3d;
+}
+
+/* Dither explosion intro. */
+.fx-dither-explosion {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* Particle heart. */
+.fx-particle-heart {
+  display: block;
+  margin: 0 auto -0.4rem;
+  cursor: crosshair;
+  touch-action: pan-y;
+  image-rendering: pixelated;
+}
+
+/* Before/after: 8-bit vs painted. */
+.fx-before-after {
+  position: relative;
+  aspect-ratio: 1586 / 992;
+  margin: 0.4rem 0 1rem;
+  overflow: hidden;
+  background: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.fx-ba-after,
+.fx-ba-before {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fx-ba-before {
+  image-rendering: pixelated;
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+
+.fx-ba-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  width: 4px;
+  margin-left: -2px;
+  background: var(--yellow);
+  box-shadow: 0 0 0 2px var(--ink);
+  pointer-events: none;
+}
+
+.fx-ba-handle::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  translate: -50% -50%;
+  background: var(--yellow);
+  border: 3px solid var(--ink);
+}
+
+.fx-ba-label {
+  position: absolute;
+  top: 0.5rem;
+  padding: 0.2rem 0.4rem;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.45rem;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  pointer-events: none;
+}
+
+.fx-ba-label.before {
+  left: 0.5rem;
+}
+
+.fx-ba-label.after {
+  right: 0.5rem;
+}
+
+.fx-ba-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.fx-before-after:has(.fx-ba-range:focus-visible) {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+/* Liquid distortion: the wrapper adds no box of its own. */
+.fx-liquid {
+  display: contents;
+}
+
+/* ASCII heart on the boot screen. */
+.fx-ascii-heart {
+  margin: 0;
+  font-family: 'Courier New', monospace;
+  font-size: clamp(8px, 1.5vw, 12px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  white-space: pre;
+  user-select: none;
+}
+
+/* Image accordion highlights. */
+.fx-accordion {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  height: clamp(140px, 26vw, 230px);
+  margin-bottom: 0.9rem;
+}
+
+.fx-accordion-strip {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--ink);
+  border: 3px solid #000;
+  cursor: pointer;
+  transition: flex-grow 0.45s steps(6);
+}
+
+.fx-accordion-strip.open {
+  flex-grow: 6;
+  border-color: var(--tile-color);
+}
+
+.fx-accordion-strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.5) brightness(0.75);
+  transition: filter 0.3s steps(3);
+}
+
+.fx-accordion-strip.open img {
+  filter: none;
+}
+
+.fx-accordion-num {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 2px 4px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.45rem;
+  color: var(--ink);
+  background: var(--tile-color);
+}
+
+.photo-view-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Spiral gallery. */
+.fx-spiral {
+  --item: clamp(92px, 22vw, 140px);
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 52vh, 460px);
+  overflow: hidden;
+  perspective: 1000px;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.fx-spiral:active {
+  cursor: grabbing;
+}
+
+.fx-spiral-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.fx-spiral-item {
+  position: absolute;
+  width: var(--item);
+  height: var(--item);
+  margin: calc(var(--item) / -2) 0 0 calc(var(--item) / -2);
+  padding: 0;
+  overflow: hidden;
+  background: var(--ink);
+  border: 3px solid #000;
+  box-shadow: 4px 4px 0 var(--tile-color);
+  backface-visibility: hidden;
+  cursor: pointer;
+}
+
+.fx-spiral-item img,
+.fx-spiral-item video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.fx-spiral-hint {
+  position: absolute;
+  bottom: 0.4rem;
+  left: 50%;
+  translate: -50% 0;
+  margin: 0;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.45rem;
+  color: var(--cream);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Exploded-view envelope. */
+.letter-envelope-icon.exploded {
+  width: 52px;
+  height: 42px;
+  padding: 0;
+  background: none;
+  border: none;
+  perspective: 260px;
+}
+
+.fx-envelope {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 32px;
+  margin: 8px 0 0 2px;
+  transform-style: preserve-3d;
+}
+
+.fx-envelope > span {
+  position: absolute;
+  transition: transform 0.45s steps(5);
+}
+
+.fx-env-back {
+  inset: 0;
+  background: var(--tile-color);
+  border: 2px solid var(--ink);
+}
+
+.fx-env-paper {
+  top: 3px;
+  right: 5px;
+  bottom: 3px;
+  left: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 3px;
+  background: #fffaf0;
+  border: 2px solid var(--ink);
+  transform: translateZ(1px);
+}
+
+.fx-env-paper i {
+  display: block;
+  height: 2px;
+  background: #d7bd9a;
+}
+
+.fx-env-front {
+  inset: 0;
+  background: color-mix(in srgb, var(--tile-color) 78%, #000);
+  clip-path: polygon(0 38%, 50% 72%, 100% 38%, 100% 100%, 0 100%);
+  transform: translateZ(2px);
+}
+
+.fx-env-flap {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 62%;
+  background: color-mix(in srgb, var(--tile-color) 70%, #fff);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+  transform: translateZ(3px);
+}
+
+.fx-env-seal {
+  top: 46%;
+  left: 50%;
+  margin: -6px 0 0 -5px;
+  font-size: 11px;
+  line-height: 1;
+  color: #e6394f;
+  text-shadow: 1px 1px 0 var(--ink);
+  transform: translateZ(4px);
+}
+
+.letter-envelope:is(:hover, :focus-visible, :active) .fx-env-back {
+  transform: translateZ(-12px) translateY(5px);
+}
+
+.letter-envelope:is(:hover, :focus-visible, :active) .fx-env-paper {
+  transform: translateZ(10px) translateY(-17px);
+}
+
+.letter-envelope:is(:hover, :focus-visible, :active) .fx-env-front {
+  transform: translateZ(14px) translateY(5px);
+}
+
+.letter-envelope:is(:hover, :focus-visible, :active) .fx-env-flap {
+  transform: translateZ(3px) rotateX(-160deg);
+}
+
+.letter-envelope:is(:hover, :focus-visible, :active) .fx-env-seal {
+  transform: translateZ(22px) translateY(-26px) scale(1.5);
+}
+
+/* Venom button. */
+.fx-venom {
+  --mx: 50%;
+  position: relative;
+  isolation: isolate;
+  padding: 1rem 1.8rem;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.85rem;
+  color: #fff;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.fx-venom-goo {
+  position: absolute;
+  inset: -16px -16px -44px;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.fx-venom-goo > span {
+  position: absolute;
+  background: var(--pink);
+}
+
+.fx-venom-body {
+  top: 16px;
+  right: 16px;
+  bottom: 44px;
+  left: 16px;
+}
+
+.fx-venom-follow {
+  top: 16px;
+  left: var(--mx);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  transform: translate(-50%, -10%) scale(0);
+  transition: transform 0.3s steps(4), left 0.08s linear;
+}
+
+.fx-venom-drip {
+  top: calc(100% - 52px);
+  width: 14px;
+  height: 16px;
+  border-radius: 50%;
+  transform: scale(0);
+}
+
+.fx-venom-drip.d1 {
+  left: 24%;
+}
+
+.fx-venom-drip.d2 {
+  left: 43%;
+  width: 18px;
+}
+
+.fx-venom-drip.d3 {
+  left: 61%;
+}
+
+.fx-venom-drip.d4 {
+  left: 78%;
+  width: 11px;
+}
+
+.fx-venom:is(:hover, :focus-visible) .fx-venom-follow {
+  transform: translate(-50%, -55%) scale(1);
+}
+
+.fx-venom:is(:hover, :focus-visible) .fx-venom-drip {
+  animation: fx-drip 1.6s steps(8) infinite;
+}
+
+.fx-venom:is(:hover, :focus-visible) .fx-venom-drip.d2 {
+  animation-delay: 0.35s;
+}
+
+.fx-venom:is(:hover, :focus-visible) .fx-venom-drip.d3 {
+  animation-delay: 0.8s;
+}
+
+.fx-venom:is(:hover, :focus-visible) .fx-venom-drip.d4 {
+  animation-delay: 1.1s;
+}
+
+@keyframes fx-drip {
+  0% {
+    transform: translateY(-6px) scale(0.6);
+  }
+  35% {
+    transform: translateY(2px) scale(1);
+  }
+  100% {
+    transform: translateY(34px) scale(0.2);
+  }
+}
+
+.fx-venom-label {
+  position: relative;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.fx-venom:active .fx-venom-label {
+  top: 2px;
+}
+
+/* Everything holds still for people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .menu-world .world-backdrop,
+  .menu-world .menu-title,
+  .menu-world .menu-row {
+    transform: none;
+  }
+
+  .menu-world .menu-title {
+    transform: translateX(-50%);
+  }
+
+  .menu-world .menu-row {
+    transform: translate(-50%, -50%);
+  }
+
+  .fx-envelope > span,
+  .fx-accordion-strip,
+  .fx-accordion-strip img,
+  .fx-venom-follow {
+    transition: none;
+  }
+
+  .fx-venom:is(:hover, :focus-visible) .fx-venom-drip {
+    animation: none;
+  }
+}
+
 /* ---- mobile responsiveness ---- */
 
 @media (max-width: 480px) {

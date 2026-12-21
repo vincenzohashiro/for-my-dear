@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import GameWorldBackdrop from '../components/GameWorldBackdrop';
 import PixelSprite from '../components/PixelSprite';
 import TypewriterText from '../components/TypewriterText';
 import WhatsNewBell, { NewBadge } from '../components/WhatsNewBell';
 import { useWhatsNew } from '../lib/whatsNew';
+import DitherExplosion from '../components/fx/DitherExplosion';
+import useParallax from '../components/fx/useParallax';
 import { HEART_GRID, CAMERA_GRID, ENVELOPE_GRID, CONTROLLER_GRID, NOTE_GRID, STAR_GRID } from '../pixelGrids';
 
 const MENU_ITEMS = [
@@ -18,6 +20,8 @@ const MENU_ITEMS = [
 export default function MenuScreen({ onSelect }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const whatsNew = useWhatsNew();
+  const worldRef = useRef(null);
+  useParallax(worldRef);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -37,10 +41,11 @@ export default function MenuScreen({ onSelect }) {
   }, [selectedIndex, onSelect]);
 
   return (
-    <div className="menu-world">
+    <div ref={worldRef} className="menu-world">
       <GameWorldBackdrop />
 
       <WhatsNewBell />
+      <DitherExplosion />
 
       <h1 className="menu-title">
         <TypewriterText text="Choose your path" />

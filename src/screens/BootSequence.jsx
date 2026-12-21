@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import AsciiHeart from '../components/fx/AsciiHeart';
 
 const LINES = ['initializing...', 'loading cartridge...', 'ready'];
 
@@ -23,6 +24,8 @@ export default function BootSequence({ game, onComplete }) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
     >
+      <AsciiHeart color="var(--tile-color)" />
+
       <div className="boot-lines">
         {LINES.slice(0, lineIndex).map((line, i) => (
           <p key={i} className="boot-line">
